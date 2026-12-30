@@ -116,7 +116,7 @@ def finger(phi):
             .lineTo(lip + LIP_TOP - z_lip - 0.3, LIP_TOP)
             .lineTo(FINGER_R - 0.5, LIP_TOP).lineTo(FINGER_R, LIP_TOP - 0.5).lineTo(FINGER_R, 0)
             .threePointArc((r(FINGER_R, -6), -6), (r(FINGER_R, -12), -12))
-            .lineTo(r(FINGER_R, -12) + 2, WINDOW_FLOOR).lineTo(r(FINGER_R, -12) + 2, zb).close())
+            .lineTo(r(FINGER_R, -12) + 1, WINDOW_FLOOR).lineTo(r(FINGER_R, -12), zb).close())
     return centred(prof.revolve(2 * FINGER_HALF, (0, 0, 0), (0, 1, 0)).val(), phi)
 
 
