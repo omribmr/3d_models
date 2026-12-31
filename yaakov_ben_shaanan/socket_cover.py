@@ -58,9 +58,20 @@ def screw_cut():
     y1 = DEPTH - SEAT_T
     y2 = y1 - (h - r)
     z = HALF_H + SCREW_OFF
-    return (cq.Workplane("XY", origin=(SCREW_X, 0, z))
+    round_cut = (cq.Workplane("XY", origin=(SCREW_X, 0, z))
             .polyline([(0, DEPTH + 1), (r, DEPTH + 1), (r, y1), (h, y2), (h, DEPTH - 30), (0, DEPTH - 30)]).close()
-            .revolve(360, (0, 0, 0), (0, 1, 0)))
+                 .revolve(360, (0, 0, 0), (0, 1, 0)))
+
+    # the far side of the opening is a 45 deg V (teardrop), so the slope closes around it without support
+    def tear(y, rad):
+        k = rad / math.sqrt(2)
+        return cq.Wire.makePolygon([cq.Vector(SCREW_X + a, y, z + b) for a, b in
+                                    ((0, 0), (k, k), (0, 2 * k), (-k, k))], close=True)
+
+    channel = cq.Solid.makeLoft([tear(DEPTH - 30, h), tear(y2, h)], True)
+    r2 = r / math.sqrt(2)                                # here the V point lies on the screw hole itself
+    taper = cq.Solid.makeLoft([tear(y2, h), tear(y2 + h - r2, r2)], True)
+    return round_cut.union(cq.Workplane(obj=channel)).union(cq.Workplane(obj=taper))
 
 
 def wifi_cut():
