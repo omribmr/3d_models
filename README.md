@@ -47,12 +47,12 @@
 
 <img src="yaakov_ben_shaanan/previews/front.png" alt="הכיסוי לשקע" width="360">
 
-קופסה מאווררת שפתוחה לצד הקיר, עם אוזן לבורג 3 מ"מ למעלה ולמטה. מודפסת בלי תמיכות.
+קופסה מאווררת שפתוחה לצד הקיר, עם אוזן לבורג 3 מ"מ למעלה ולמטה, צמודות לצדדים ובאלכסון. מודפסת בלי תמיכות.
 
 | חלק | קובץ להדפסה | מידות (מ"מ) |
 |---|---|---|
 | כיסוי | [`socket_cover.stl`](yaakov_ben_shaanan/stl/socket_cover.stl) | 110×190×110 |
-| אוזן לבדיקת הבורג, להדפיס קודם | [`screw_test.stl`](yaakov_ben_shaanan/stl/screw_test.stl) | 56×18×30 |
+| אוזן לבדיקת הבורג, להדפיס קודם | [`screw_test.stl`](yaakov_ben_shaanan/stl/screw_test.stl) | 44×25×30 |
 
 מידות והוראות הדפסה: [README של הכיסוי](yaakov_ben_shaanan/README.md).
 
