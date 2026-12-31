@@ -1,5 +1,5 @@
 """Wall-socket cover: Omri's Fusion model plus two screw ears on the 110 mm sides
-(top right and bottom left seen from the front) and four extra front slots.
+(top right and bottom left seen from the front) and a Wi-Fi sign cut in the front.
 
 Axes as in the source STEP: Y = depth (0 = front face, 110 = open rim, against the wall),
 X = 110 mm width, Z = 160 mm height. Printed front face down, so +Y is up.
@@ -23,9 +23,11 @@ SCREW_OFF = 8.5      # screw axis to outer wall face
 SCREW_D = 3.4        # clearance hole for a 3 mm screw
 SEAT_T = 4.0         # solid plastic under the countersink
 HEAD_D = 7.5         # opening for the screw head and the driver tip
-SLOT_X = 4.12        # two extra front slot columns, in line with the shortest original slots
-SLOT_W = 2.0
-SLOT_Z = (1.5, 57.7) # each column is two slots, mirrored; leaves 3 mm bridges
+# Wi-Fi sign in the front: arcs open toward +X, so it reads upright when the box is mounted lying down
+WIFI_R = (54.0, 37.0, 20.0)  # arc radii, large to small (slot centre line)
+WIFI_X = -34.0       # common centre of the arcs
+WIFI_HALF = 50.0     # half opening angle, degrees
+WIFI_W = 4.0         # slot width, round ends
 SINK = 1.0           # overlap into the wall for a clean union
 
 
@@ -61,14 +63,31 @@ def screw_cut():
             .revolve(360, (0, 0, 0), (0, 1, 0)))
 
 
+def wifi_cut():
+    def pt(r, deg):                                      # angle measured from +X toward +Z
+        t = math.radians(deg)
+        return WIFI_X + r * math.cos(t), r * math.sin(t)
+
+    cut = cq.Workplane("XY")
+    h, w = WIFI_HALF, WIFI_W / 2
+    for r in WIFI_R:
+        ex, ez = pt(r, h)
+        t = math.radians(h)
+        tip = (ex - w * math.sin(t), ez + w * math.cos(t))
+        slot = (cq.Workplane("XZ", origin=(0, 5, 0))
+                .moveTo(*pt(r + w, -h)).threePointArc(pt(r + w, 0), pt(r + w, h))
+                .threePointArc(tip, pt(r - w, h))
+                .threePointArc(pt(r - w, 0), pt(r - w, -h))
+                .threePointArc((tip[0], -tip[1]), pt(r + w, -h)).close().extrude(10))
+        cut = cut.add(slot)
+    return cut.combine()
+
+
 def build():
     e = ear().cut(screw_cut())
     body = cq.importers.importStep(str(SOURCE))
     body = body.union(e).union(e.rotate((0, 0, 0), (0, 1, 0), 180))
-    z0, z1 = SLOT_Z
-    slots = (cq.Workplane("XY").pushPoints([(x, 0) for x in (-SLOT_X, SLOT_X)])
-             .box(SLOT_W, 10, z1 - z0).translate((0, 0, (z0 + z1) / 2)))
-    return body.cut(slots).cut(slots.mirror("XY"))
+    return body.cut(wifi_cut())
 
 
 def main():
