@@ -28,6 +28,7 @@ WIFI_R = (54.0, 37.0, 20.0)  # arc radii, large to small (slot centre line)
 WIFI_X = -34.0       # common centre of the arcs
 WIFI_HALF = 50.0     # half opening angle, degrees
 WIFI_W = 4.0         # slot width, round ends
+LIGHT_WALL = 1.2     # wall and front thickness of the light version (original: 2.5)
 SINK = 1.0           # overlap into the wall for a clean union
 
 
@@ -94,21 +95,28 @@ def wifi_cut():
     return cut.combine()
 
 
-def build():
+def build(wall=None):
+    """wall: thin the walls from the inside to this thickness; outside, slots and ears stay the same."""
     e = ear().cut(screw_cut())
     body = cq.importers.importStep(str(SOURCE))
     body = body.union(e).union(e.rotate((0, 0, 0), (0, 1, 0), 180))
-    return body.cut(wifi_cut())
+    body = body.cut(wifi_cut())
+    if wall:
+        inside = (cq.Workplane("XY").box(110 - 2 * wall, DEPTH + 30, 2 * (HALF_H - wall))
+                  .translate((0, wall + (DEPTH + 30) / 2, 0)).faces("<Y").edges().fillet(3))
+        body = body.cut(inside)
+    return body
 
 
 def main():
     cover = build()
     # small test print: the top ear with the piece of wall behind it
     test = cover.intersect(cq.Workplane("XY").box(44, 30, 30).translate((SCREW_X + 9 - 22, DEPTH - 15, HALF_H + 5)))
-    for name, part in (("socket_cover", cover), ("screw_test", test)):
+    for name, part in (("socket_cover", cover), ("socket_cover_light", build(LIGHT_WALL)),
+                       ("screw_test", test)):
         up = part.rotate((0, 0, 0), (1, 0, 0), 90)       # print orientation: front face down
         up = up.translate((0, 0, -up.val().BoundingBox().zmin))
-        cq.exporters.export(part if name == "socket_cover" else up, str(HERE / "step" / f"{name}.step"))
+        cq.exporters.export(up if name == "screw_test" else part, str(HERE / "step" / f"{name}.step"))
         cq.exporters.export(up, str(HERE / "stl" / f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
         b = up.val().BoundingBox()
         print(name, f"{b.xlen:.1f} x {b.ylen:.1f} x {b.zlen:.1f}", "solids", up.solids().size(),

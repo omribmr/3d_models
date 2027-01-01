@@ -52,6 +52,7 @@
 | חלק | קובץ להדפסה | מידות (מ"מ) |
 |---|---|---|
 | כיסוי | [`socket_cover.stl`](yaakov_ben_shaanan/stl/socket_cover.stl) | 110×190×110 |
+| כיסוי חסכוני, כמחצית מהחומר והזמן | [`socket_cover_light.stl`](yaakov_ben_shaanan/stl/socket_cover_light.stl) | 110×190×110 |
 | אוזן לבדיקת הבורג, להדפיס קודם | [`screw_test.stl`](yaakov_ben_shaanan/stl/screw_test.stl) | 44×25×30 |
 
 מידות והוראות הדפסה: [README של הכיסוי](yaakov_ben_shaanan/README.md).
